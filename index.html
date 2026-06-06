@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exhibition Timeline Prototype</title>
+
+  <!-- vis-timeline CSS & JS from CDN -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/vis-timeline@7.7.0/styles/vis-timeline-graph2d.min.css"
+  />
+  <script
+    type="text/javascript"
+    src="https://unpkg.com/vis-timeline@7.7.0/standalone/umd/vis-timeline-graph2d.min.js"
+  ></script>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff;
+      padding: 2rem 2rem 1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 2rem;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+
+    #visualization {
+      width: 100%;
+      height: 500px;
+      border: 1px solid #ddd;
+      background: #fff;
+      margin: 1.5rem 0;
+    }
+
+    .info-panel {
+      max-width: 900px;
+      margin: 0 auto 2rem;
+      padding: 1rem 2rem;
+    }
+
+    .info-panel h2 {
+      font-size: 1.2rem;
+      color: #1a1a2e;
+      margin-bottom: 0.5rem;
+    }
+
+    .info-panel p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    #event-detail {
+      max-width: 900px;
+      margin: 0 auto 2rem;
+      padding: 1rem 2rem;
+      background: #eef2f7;
+      border-radius: 8px;
+      display: none;
+    }
+
+    #event-detail h3 {
+      margin: 0 0 0.5rem;
+      color: #16213e;
+    }
+
+    #event-detail p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Custom vis-timeline item styles */
+    .vis-item.art {
+      background: #6c5ce7;
+      border-color: #5a4bd1;
+      color: #fff;
+    }
+    .vis-item.science {
+      background: #00b894;
+      border-color: #00a381;
+      color: #fff;
+    }
+    .vis-item.politics {
+      background: #d63031;
+      border-color: #c0392b;
+      color: #fff;
+    }
+    .vis-item.culture {
+      background: #fdcb6e;
+      border-color: #f0b830;
+      color: #333;
+    }
+
+    .vis-item.vis-selected {
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Exhibition Timeline</h1>
+    <p>Explore historical events across Art, Science, Politics, and Culture</p>
+  </header>
+
+  <div class="info-panel">
+    <h2>How to Use</h2>
+    <p>
+      Scroll to zoom in and out. Click and drag to pan the timeline.
+      Click on an event to see details. Use your mouse wheel or pinch on a trackpad to navigate.
+    </p>
+  </div>
+
+  <!-- Timeline container -->
+  <div id="visualization"></div>
+
+  <!-- Detail panel for selected events -->
+  <div id="event-detail">
+    <h3 id="detail-title"></h3>
+    <p id="detail-description"></p>
+  </div>
+
+  <footer>
+    Built with <a href="https://visjs.github.io/vis-timeline/docs/timeline/" target="_blank">vis-timeline</a>
+    &mdash; Exhibition Timeline Prototype
+  </footer>
+
+  <script>
+    // ── Groups (categories) ──────────────────────────────────────
+    var groups = new vis.DataSet([
+      { id: 'art',      content: 'Art' },
+      { id: 'science',  content: 'Science' },
+      { id: 'politics', content: 'Politics' },
+      { id: 'culture',  content: 'Culture' }
+    ]);
+
+    // ── Items (historical events) ────────────────────────────────
+    var items = new vis.DataSet([
+      // Art
+      {
+        id: 1,
+        group: 'art',
+        content: 'Lascaux Cave Paintings',
+        start: '15000 BC',
+        type: 'range',
+        end: '10000 BC',
+        className: 'art',
+        title: 'Prehistoric cave paintings in Lascaux, France — among the earliest known art.'
+      },
+      {
+        id: 2,
+        group: 'art',
+        content: 'Construction of the Parthenon',
+        start: '-0447',
+        type: 'range',
+        end: '-0432',
+        className: 'art',
+        title: 'The Parthenon was built on the Acropolis of Athens (447–432 BC).'
+      },
+      {
+        id: 3,
+        group: 'art',
+        content: 'Mona Lisa Painted',
+        start: '1503',
+        type: 'range',
+        end: '1519',
+        className: 'art',
+        title: 'Leonardo da Vinci painted the Mona Lisa between 1503 and 1519.'
+      },
+      {
+        id: 4,
+        group: 'art',
+        content: 'Impressionism Movement',
+        start: '1860',
+        type: 'range',
+        end: '1890',
+        className: 'art',
+        title: 'Impressionism originated in Paris and transformed modern art.'
+      },
+
+      // Science
+      {
+        id: 5,
+        group: 'science',
+        content: 'Invention of the Printing Press',
+        start: '1440',
+        type: 'point',
+        className: 'science',
+        title: 'Johannes Gutenberg invented the movable-type printing press around 1440.'
+      },
+      {
+        id: 6,
+        group: 'science',
+        content: 'Newton\'s Principia',
+        start: '1687',
+        type: 'point',
+        className: 'science',
+        title: 'Isaac Newton published Philosophiæ Naturalis Principia Mathematica in 1687.'
+      },
+      {
+        id: 7,
+        group: 'science',
+        content: 'Theory of Relativity',
+        start: '1905',
+        type: 'point',
+        className: 'science',
+        title: 'Albert Einstein published his special theory of relativity in 1905.'
+      },
+      {
+        id: 8,
+        group: 'science',
+        content: 'Moon Landing',
+        start: '1969-07-20',
+        type: 'point',
+        className: 'science',
+        title: 'Apollo 11 landed on the Moon on July 20, 1969.'
+      },
+
+      // Politics
+      {
+        id: 9,
+        group: 'politics',
+        content: 'Fall of the Roman Empire',
+        start: '476',
+        type: 'point',
+        className: 'politics',
+        title: 'The Western Roman Empire fell in 476 AD.'
+      },
+      {
+        id: 10,
+        group: 'politics',
+        content: 'Magna Carta',
+        start: '1215',
+        type: 'point',
+        className: 'politics',
+        title: 'King John of England signed the Magna Carta in 1215.'
+      },
+      {
+        id: 11,
+        group: 'politics',
+        content: 'French Revolution',
+        start: '1789',
+        type: 'range',
+        end: '1799',
+        className: 'politics',
+        title: 'The French Revolution lasted from 1789 to 1799.'
+      },
+      {
+        id: 12,
+        group: 'politics',
+        content: 'World War II',
+        start: '1939',
+        type: 'range',
+        end: '1945',
+        className: 'politics',
+        title: 'World War II lasted from 1939 to 1945.'
+      },
+
+      // Culture
+      {
+        id: 13,
+        group: 'culture',
+        content: 'First Olympic Games',
+        start: '-0776',
+        type: 'point',
+        className: 'culture',
+        title: 'The first ancient Olympic Games were held in 776 BC in Olympia, Greece.'
+      },
+      {
+        id: 14,
+        group: 'culture',
+        content: 'Renaissance Period',
+        start: '1400',
+        type: 'range',
+        end: '1600',
+        className: 'culture',
+        title: 'The Renaissance was a cultural movement from the 14th to 17th century.'
+      },
+      {
+        id: 15,
+        group: 'culture',
+        content: 'Invention of the Internet',
+        start: '1969',
+        type: 'range',
+        end: '1991',
+        className: 'culture',
+        title: 'ARPANET (1969) evolved into the World Wide Web (1991).'
+      },
+      {
+        id: 16,
+        group: 'culture',
+        content: 'First Smartphone',
+        start: '2007',
+        type: 'point',
+        className: 'culture',
+        title: 'Apple introduced the iPhone in 2007, launching the smartphone era.'
+      }
+    ]);
+
+    // ── Timeline Options ─────────────────────────────────────────
+    var options = {
+      stack: true,
+      orientation: { axis: 'bottom', item: 'top' },
+      zoomMin: 1000 * 60 * 60 * 24 * 365,        // 1 year minimum zoom
+      zoomMax: 1000 * 60 * 60 * 24 * 365 * 10000, // 10,000 years maximum zoom
+      start: '-0500',
+      end: '2025',
+      min: '-20000',
+      max: '2100',
+      tooltip: {
+        followMouse: true,
+        overflowMethod: 'cap'
+      },
+      showCurrentTime: false,
+      margin: {
+        item: 10,
+        axis: 5
+      }
+    };
+
+    // ── Create Timeline ──────────────────────────────────────────
+    var container = document.getElementById('visualization');
+    var timeline = new vis.Timeline(container, items, groups, options);
+
+    // ── Event: item selected → show detail panel ─────────────────
+    timeline.on('select', function (properties) {
+      var detailPanel = document.getElementById('event-detail');
+      if (properties.items.length > 0) {
+        var itemId = properties.items[0];
+        var item = items.get(itemId);
+        document.getElementById('detail-title').textContent = item.content;
+        document.getElementById('detail-description').textContent = item.title || 'No additional details.';
+        detailPanel.style.display = 'block';
+      } else {
+        detailPanel.style.display = 'none';
+      }
+    });
+  </script>
+
+</body>
+</html>
